@@ -22,6 +22,7 @@
 | `wildwatch` | **Keep independent** | P02 | Own customers, PostGIS, Stripe | Optional: publish hazard events for the owner's routes to C09 |
 | `gardening-service` | **Keep independent** | P03 | Large dormant MVP; plant lifecycle domain | Optional future source of crop coefficients for A01 |
 | `my_fin_structure` | **Keep independent, local-only** | P04 | Private financial data | Use C12 only with `privacy: local_only` routing |
+| `unode`, `snode` | **Keep independent**; observation source | Field sensors (P11) | ESP-class nodes (generator, solar, camper; soil moisture) report to HA over MQTT or ESP-NOW. They are inputs behind the HA adapter (C20), not components: no keys, no signing, no mesh. Rules: readings fresh or unavailable, observation nodes read-only, per-node MQTT credentials | Allowlist their entities in the Field Station adapter; see `unode/docs/autonomy-integration.md` and `snode/docs/12-autonomy-integration.md` |
 | `tires`, `wires` | **Reuse as-is** (independent utilities) | P07 | Static calculators, no integration need | None; could be exposed as pure tools later |
 | `my_vps` | **Reuse as-is** (ops scripts) | Hub host hardening | VPS that runs C07 control plane | Replace WireGuard client management with Tailscale where used for Autonomy |
 | `fuel_economy` | **Archive** (or move into a perception experiments folder) | — | Two scripts, no README | — |
