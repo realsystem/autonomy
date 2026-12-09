@@ -6,10 +6,10 @@ A modular, distributed system that progressively takes over ongoing responsibili
 
 | Path | What |
 |---|---|
-| [`design/`](design/README.md) | Design package (draft 0.1): architecture, component catalog, **component contracts**, governance, roadmap, ADRs, diagrams |
-| [`spec/`](spec/README.md) | Contracts v0.1.0 (milestone M1, component C01): JSON Schemas, fixtures, vectors and the `autonomy-conformance` CLI |
+| [`design/`](design/README.md) | Design package (final 1.0, 2026-12-08): architecture, component catalog, **component contracts**, governance, roadmap, ADRs, diagrams |
+| [`spec/`](spec/README.md) | Contracts 0.6.0 (milestones M1 and M7, component C01): JSON Schemas, fixtures, vectors and the `autonomy-conformance` CLI |
 | [`ops/lab/`](ops/lab/README.md) | **The lab**: the whole system on a laptop in Docker with a fake model and a real or mocked Telegram, one script |
-| [`core/`](core/README.md) | Core library v0.1.0 (milestone M2, component C02): envelopes, signatures, replay protection, outbox, audit chain — Python and Go |
+| [`core/`](core/README.md) | Core library 0.7.0 (component C02 and more): envelopes, signatures, replay protection, outbox, audit chain, registry, policy and gateway, approvals, model gateway, agent host, Field Station observer — Python, with the envelope, signing and registry core also in Go |
 
 ## Start here
 

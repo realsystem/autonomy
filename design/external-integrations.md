@@ -1,6 +1,6 @@
 # External Integrations (World Adapters)
 
-**Status:** Draft 0.1 · 2026-11-06
+**Status:** Final 1.0 · 2026-12-08
 
 ## 1. Adapter contract
 
@@ -30,8 +30,8 @@ operations:
   - name: ha.service.call
     risk_class: R3                   # generic service call is never exposed
 credentials:
-  read:  secret://field-station/ha_read_token
-  write: secret://field-station/ha_write_token   # mounted only into C06
+  read:  secret://store/ha_read_token
+  write: secret://store/ha_write_token   # mounted only into C06
 ```
 
 Rules: observations and operations are separate; generic "call anything" operations are R3 (never exposed); every write operation has `read_state` and an `expected_effect`.

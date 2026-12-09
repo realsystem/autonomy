@@ -1,6 +1,6 @@
 # Autonomy Architecture
 
-**Status:** Draft 0.1 · 2026-11-06 · Evidence tags: see [vision-and-principles.md](vision-and-principles.md#evidence-tags-used-throughout-this-package)
+**Status:** Final 1.0 · 2026-12-08 · Evidence tags: see [vision-and-principles.md](vision-and-principles.md#evidence-tags-used-throughout-this-package)
 
 ## 1. Summary
 

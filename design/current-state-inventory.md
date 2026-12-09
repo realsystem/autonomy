@@ -1,6 +1,6 @@
 # Current-State Inventory
 
-**Status:** Draft 0.1 · 2026-11-06 · Evidence tags: see [vision-and-principles.md](vision-and-principles.md#evidence-tags-used-throughout-this-package)
+**Status:** Historical snapshot · 2026-11-06 (what existed before the work; not updated) · Evidence tags: see [vision-and-principles.md](vision-and-principles.md#evidence-tags-used-throughout-this-package)
 
 All 26 repositories below were cloned at their default branch HEAD on 2026-11-06 and inspected: README and design docs, dependency files, layout, code size, tests, and key source files for the platform candidates. Statements are **[V]** unless tagged otherwise. "LOC" counts `.py .go .ts .tsx .js .rs .kt .sh` files tracked in git.
 

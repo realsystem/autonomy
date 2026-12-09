@@ -1,6 +1,6 @@
 # Autonomy — Design Package
 
-**Status:** Draft 0.1 · 2026-11-06 · Temporary name: *Autonomy* · Location: [`realsystem/autonomy`](https://github.com/realsystem/autonomy) `design/` ([ADR-014](adr/ADR-014-design-package-location.md))
+**Status:** Final 1.0 · 2026-12-08 · Temporary name: *Autonomy* · Location: [`realsystem/autonomy`](https://github.com/realsystem/autonomy) `design/` ([ADR-014](adr/ADR-014-design-package-location.md))
 
 > The Field Station's own monitoring and irrigation design lives in [`farm_automation/docs/architecture.md`](https://github.com/realsystem/farm_automation/blob/main/docs/architecture.md); this package treats it as the first reference deployment.
 
@@ -75,12 +75,12 @@ Details: [development-roadmap.md](development-roadmap.md) · [integration-strate
 | [research-and-references.md](research-and-references.md) | Sources and what could not be verified |
 | [integration-strategy.md](integration-strategy.md) | Smallest foundation, parallel tracks, per-block plan |
 | [development-roadmap.md](development-roadmap.md) | Stages and milestones M0–M23 |
-| [lab.md](lab.md) | The whole system on a laptop: one orchestrator, a lab part per repo, real Telegram bot, mocked model and hardware (draft) |
-| [node-mesh.md](node-mesh.md) | Independent nodes (HA node on a Pi, edge node) that watch and ask each other; owner TOTP for every state change (draft, ADR-018) |
+| [lab.md](lab.md) | The whole system on a laptop: one orchestrator, a lab part per repo, real Telegram bot, mocked model and hardware |
+| [node-mesh.md](node-mesh.md) | Independent nodes (HA node on a Pi, edge node) that watch and ask each other; owner TOTP for every state change (ADR-018) |
 | [field-station-reference-deployment.md](field-station-reference-deployment.md) | First reference deployment, step by step |
 | [architecture-tests.md](architecture-tests.md) | The 14 scenario tests and the design changes they forced |
 | [risks-and-open-questions.md](risks-and-open-questions.md) | Risks, owner decisions, unresolved questions |
-| [adr/](adr/README.md) | 14 architecture decision records |
+| [adr/](adr/README.md) | 18 architecture decision records |
 | [diagrams/](diagrams/) | Mermaid sources: system context, logical, dependencies, deployment, agent lifecycle, execution lifecycle, authority model, action state machine |
 
 ## Answers to the three questions

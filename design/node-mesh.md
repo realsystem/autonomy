@@ -1,6 +1,6 @@
 # Node mesh: independent nodes that watch and ask each other
 
-**Status:** Draft · 2026-11-13 · decision: [ADR-018](adr/ADR-018-independent-nodes-peer-mesh-and-owner-totp.md)
+**Status:** Final 1.0 · 2026-12-08 (drafted 2026-11-13) · decision: [ADR-018](adr/ADR-018-independent-nodes-peer-mesh-and-owner-totp.md)
 
 Contract: `spec/schemas/v0/peer-request.schema.json` (contract `peer`), carried in the `request` field of the fleet control plane's `control.command_request` envelope (`data = {to, request}`); Python implementation `autonomy_core.peer` (`RequestGuard`). The Go side is not built yet.
 

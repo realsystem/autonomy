@@ -1,6 +1,6 @@
 # Component Contracts
 
-**Status:** Draft 0.1 · 2026-11-06 · Implemented as [`spec/`](../spec/README.md) v0.1.0 (M1). The schemas there are authoritative; [spec decisions](../spec/README.md#decisions-made-in-v01-where-the-design-was-open) record where v0.1 settled points this document left open.
+**Status:** Final 1.0 · 2026-12-08 · Implemented as [`spec/`](../spec/README.md) v0.1.0 (M1). The schemas there are authoritative; [spec decisions](../spec/README.md#decisions-made-in-v01-where-the-design-was-open) record where v0.1 settled points this document left open.
 
 This is the most important document in the package. A component joins Autonomy by implementing these contracts, not by being modified into a central program. Everything here is **[D]** unless tagged.
 
@@ -311,7 +311,7 @@ Executors register `job_type@version` with input/output schemas. Jobs carry `inp
 ## 11. Configuration conventions
 
 - Layered: built-in defaults → `config/<component>.yaml` (in git, no secrets) → environment variables (`AUTONOMY_<COMPONENT>_<KEY>`) → command-line flags. Same precedence as `edge_server` fleet mode [V].
-- Secrets only as references: `secret://<cell>/<name>` resolved by C18 at start.
+- Secrets only as references: `secret://<provider>/<path>` (providers `env`, `file`, `sops`, `age`, `store`; [ADR-013](adr/ADR-013-sops-age-and-cell-secret-stores.md)) resolved by C18 at start.
 - Every component exposes its effective config hash in `/v1/ready` and in audit records of its decisions.
 
 ## 12. Tool exposure via MCP (optional)

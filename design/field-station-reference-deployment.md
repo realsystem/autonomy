@@ -1,6 +1,6 @@
 # Field Station Reference Deployment
 
-**Status:** Draft 0.1 · 2026-11-06 · Site design: [`farm_automation/docs/architecture.md`](https://github.com/realsystem/farm_automation/blob/main/docs/architecture.md) (farm architecture v1.2)
+**Status:** Final 1.0 · 2026-12-08 · Site design: [`farm_automation/docs/architecture.md`](https://github.com/realsystem/farm_automation/blob/main/docs/architecture.md) (farm architecture v1.2)
 
 The Field Station is the proving ground for the architecture, not its definition. It exercises every plane on constrained, remote, solar-powered hardware with a satellite link.
 
@@ -16,7 +16,7 @@ The Field Station is the proving ground for the architecture, not its definition
 | Victron SmartShunt, ECO-WORTHY equipment, solar charge controller | Present; entities `sensor.smartshunt_*`, `sensor.eco_worthy_*` used by `farm_agent` | Brief; `farm_agent` allowlist [V] |
 | Water storage (500 gal), RPS 800V pump, multi-zone irrigation | Present; topology to be confirmed | Farm architecture [V] |
 | OpenSprinkler | Present, **not tested** | Brief; farm Phase 1 [V] |
-| Ecowitt WS90/GW2000/WH51 | Planned (farm Phase 2) | Farm architecture [V] |
+| Ecowitt WS90/GW3000/WH51 | Planned (farm Phase 2) | Farm architecture [V] |
 
 Untested hardware is treated as non-operational. Nothing in Autonomy depends on OpenSprinkler until farm Phase 4 exit criteria are met.
 
@@ -52,6 +52,10 @@ flowchart TB
 ```
 
 Two add-ons rather than one keeps the agent (proposer) separate from the gateway (executor), so the agent never has write credentials (GOV-002).
+
+## 3a. Status path on the Pi (decided 2026-12-08)
+
+The station and the node bot are two add-ons (ADR-018). The station writes its snapshot (`status.json`: last known value per allowlisted entity, connected flag, age) to its own storage and also serves it read-only: `GET /status.json` on an internal add-on port, never published to the LAN and never behind ingress. The bot add-on fetches it by the station's add-on hostname and formats `/farm` and the "not reporting" alert from it. The bot treats an unreachable station like an old file (NOT REPORTING). The endpoint serves only that document and accepts no writes. On an edge box with no Home Assistant add-ons, the bot keeps reading the file path (`FARM_STATUS_FILE`). Status: designed; the endpoint and the bot's URL setting are not built yet (follow-up under M10).
 
 ## 4. Incremental integration
 

@@ -1,6 +1,6 @@
 # ADR-016: Registry signing, serials and the trust anchor
 
-**Status:** Proposed · 2026-11-08
+**Status:** Accepted · 2026-12-08 (proposed 2026-11-08)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # Governance and Authority
 
-**Status:** Draft 0.1 · 2026-11-06 · Contracts: [component-contracts.md §8](component-contracts.md#8-action-lifecycle-contracts)
+**Status:** Final 1.0 · 2026-12-08 · Contracts: [component-contracts.md §8](component-contracts.md#8-action-lifecycle-contracts)
 
 ## 1. Separation of powers
 
