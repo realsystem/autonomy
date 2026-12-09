@@ -1,6 +1,6 @@
 # Requirements
 
-**Status:** Draft 0.1 · 2026-11-06
+**Status:** Final 1.0 · 2026-12-08
 
 Requirement ids are stable. Each links to components ([catalog](component-catalog.md)), decisions ([ADRs](adr/README.md)), tests (IT = integration test, ST = scenario test in [architecture-tests.md](architecture-tests.md)) and milestones ([roadmap](development-roadmap.md)).
 

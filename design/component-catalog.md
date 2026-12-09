@@ -1,6 +1,6 @@
 # Component Catalog
 
-**Status:** Draft 0.1 · 2026-11-06 · Contracts referenced here are defined in [component-contracts.md](component-contracts.md)
+**Status:** Final 1.0 · 2026-12-08 · Contracts referenced here are defined in [component-contracts.md](component-contracts.md)
 
 Identifiers are stable across the package: **C** = platform component, **A** = specialized agent, **P** = independent application. Priority: **P0** foundation, **P1** first workflow, **P2** distribution, **P3** expansion.
 
@@ -241,7 +241,7 @@ Each entry lists: responsibility · does not · inputs/outputs · APIs · events
 
 | | |
 |---|---|
-| Responsibility | Secrets referenced as `secret://<cell>/<name>`; stored per cell (root-only file or HA add-on password options [V]); configuration in git encrypted with SOPS + age; scoped credentials per adapter |
+| Responsibility | Secrets referenced as `secret://<provider>/<path>` (`env`, `file`, `sops`, `age`, `store`); stored per cell (root-only file or HA add-on password options [V]); configuration in git encrypted with SOPS + age; scoped credentials per adapter |
 | Acceptance | No secret appears in git, logs, envelopes, LLM prompts (scanner in CI + log redaction tests) |
 
 ### C19 Backup & Recovery

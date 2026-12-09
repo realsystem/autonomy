@@ -1,6 +1,6 @@
 # Final Architectural Test — 14 Scenarios
 
-**Status:** Draft 0.1 · 2026-11-06
+**Status:** Final 1.0 · 2026-12-08
 
 Each scenario (ST-01…ST-14) names the components that handle it, whether the design supports it, and what changed in the design because of it. Scenarios become integration tests in the milestone named.
 

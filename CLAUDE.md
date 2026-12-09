@@ -32,7 +32,7 @@ Design package, contract spec, core library (Python and Go) and the laptop lab f
 - `.secrets-allowlist` lists test data that looks like a secret; a scan run outside the root path misreports it.
 - The lab's full job needs the sibling checkouts (`LAB_REPOS`, default parent folder); `--farm-config` also needs a private `farm_automation` clone and the `LAB_REPOS_TOKEN` secret in CI.
 - Tags are pushed by the owner only: `spec-vX.Y.Z` (the release job checks pyproject, `SPEC_VERSION`, `__version__` and the changelog agree) and `core-vX.Y.Z`. Cloud sessions cannot push tags or delete branches; `gh pr create` fails there, so use `gh api repos/realsystem/autonomy/pulls`.
-- Docs lag: README says spec and core are v0.1.0; main is spec 0.6.0 and core 0.7.0 (both "unreleased" in their changelogs).
+- Spec 0.6.0 and core 0.7.0 are "unreleased" in their changelogs until the owner pushes the tags. The design package is Final 1.0 (2026-12-08): change it through an ADR, not by editing a decision in place.
 
 ## Definition of done
 - Core and spec tests pass; `ruff check`, `ruff format --check`, `mypy src`, `gofmt -l`, `go vet`, `go test -race` clean for what you touched.

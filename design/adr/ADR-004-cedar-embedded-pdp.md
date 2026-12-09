@@ -1,6 +1,6 @@
 # ADR-004: Cedar as policy language with an embedded PDP
 
-**Status:** Provisional · 2026-11-06
+**Status:** Accepted · 2026-12-08 (provisional since 2026-11-06)
 
 ## Context
 

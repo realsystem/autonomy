@@ -1,8 +1,20 @@
 # Development Roadmap
 
-**Status:** Draft 0.1 · 2026-11-06 · No calendar dates; complexity: **S** (days), **M** (1–3 weeks), **L** (1–2 months) of part-time work [A]
+**Status:** Final 1.0 · 2026-12-08 (progress notes below) · No calendar dates; complexity: **S** (days), **M** (1–3 weeks), **L** (1–2 months) of part-time work [A]
 
 Milestone ids (M0–M23) are referenced from [requirements.md](requirements.md).
+
+## Progress (2026-12-08)
+
+| Milestone | State |
+|---|---|
+| M0 to M9 | Done and merged (M4 includes the manifest and typed jobs; M7 includes the model gateway and agent host in core 0.7.0, spec 0.6.0) |
+| M10 | Code done and tested with stand-ins (station, HA read adapter, add-on, lab farm profile, `/farm`, farm alerts). Open: IT-60/IT-90 on a real Pi, and the status endpoint of the Field Station (design in the reference deployment §3a) |
+| Added beyond the plan | The lab, independent nodes with a peer mesh and owner TOTP (ADR-018), farm Phases 2 and 3 in `farm_automation`, the read-only start of Phase 4 |
+| M11 to M13b | Not started. They need M10 on real hardware, and M11 lives in `farm_agent` (the owner's repository) |
+| M14 to M20, M22, M23 | Not started; M21 removed |
+
+The critical path is unchanged. Releases (`spec-v0.6.0`, `core-v0.7.0`) are tagged by the owner.
 
 ## Stage 0 — Discovery
 

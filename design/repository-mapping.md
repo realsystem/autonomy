@@ -1,6 +1,6 @@
 # Repository-to-Architecture Mapping
 
-**Status:** Draft 0.1 · 2026-11-06 · Details and evidence: [current-state-inventory.md](current-state-inventory.md) · Component ids: [component-catalog.md](component-catalog.md)
+**Status:** Final 1.0 · 2026-12-08 · Details and evidence: [current-state-inventory.md](current-state-inventory.md) · Component ids: [component-catalog.md](component-catalog.md)
 
 ## 1. Classification
 

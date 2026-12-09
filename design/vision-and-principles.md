@@ -1,6 +1,6 @@
 # Vision and Principles
 
-**Status:** Draft 0.1 · 2026-11-06 · Part of the [Autonomy design package](README.md)
+**Status:** Final 1.0 · 2026-12-08 · Part of the [Autonomy design package](README.md)
 
 ## Evidence tags used throughout this package
 

@@ -1,6 +1,6 @@
 # Security and Trust
 
-**Status:** Draft 0.1 · 2026-11-06
+**Status:** Final 1.0 · 2026-12-08
 
 ## 1. Assets and trust boundaries
 

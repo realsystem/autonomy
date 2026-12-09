@@ -1,6 +1,6 @@
 # Technology Evaluation
 
-**Status:** Draft 0.1 · 2026-11-06 · Sources: [research-and-references.md](research-and-references.md)
+**Status:** Final 1.0 · 2026-12-08 · Sources: [research-and-references.md](research-and-references.md)
 
 Rule: existing repository technologies first; add infrastructure only against a measured requirement (brief §10). Verdicts: **Adopt**, **Adapt** (use with changes/wrapping), **Build** (small, our own), **Defer** (revisit condition given), **Reject**.
 

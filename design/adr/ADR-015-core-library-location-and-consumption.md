@@ -1,6 +1,6 @@
 # ADR-015: Core library (C02) lives in `realsystem/autonomy/core/`
 
-**Status:** Proposed · 2026-11-08
+**Status:** Accepted · 2026-12-08 (proposed 2026-11-08)
 
 ## Context
 
