@@ -11,24 +11,24 @@ Backward compatible with 0.5.
 - New schema `peer-request` (contract `peer`, ADR-018) (carried in the `request` field of a fleet `control.command_request` envelope): a signed request from one fleet node to restart a named service or reboot the host, carrying the owner's TOTP code. The receiver verifies signature, grant and code before acting. Status and silence alerts are the fleet heartbeats, not a new document.
 - `manifest.agent` (optional, agents only): the read tools the agent host binds, `quarantined`, and `budgets` (tokens, model calls and proposals per day; run seconds). Conformance: an agent section only on agents, and a quarantined agent cannot propose actions.
 
-## 0.5.0 — unreleased (M9)
+## 0.5.0 — not tagged (M9)
 
 - `audit-record.trace_id` (optional): the W3C trace id of the action story (IT-71).
 
-## 0.4.0 — unreleased (M6)
+## 0.4.0 — not tagged (M6)
 
 Backward compatible with 0.3.
 
 - `approval.attested_by` (optional): the approval service that verified the owner and signed.
 - New schema `control-order` (`suspend`, `hold`, `resume`; scope `all`, a cell or a component); event types `system.suspended` / `system.resumed` carry it.
 
-## 0.3.0 — unreleased (M5)
+## 0.3.0 — not tagged (M5)
 
 Backward compatible with 0.2.
 
 - New schema `policy-bundle` (contract `action-lifecycle`): owner-signed grants, Cedar policies (one statement each, optionally `approvable`) and resource groups, versioned `YYYY.MM.DD-n`. Conformance rules and fixtures.
 
-## 0.2.0 — unreleased (M3)
+## 0.2.0 — not tagged (M3)
 
 Backward compatible with 0.1 (`compat` reports only additions).
 
