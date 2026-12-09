@@ -2,7 +2,7 @@
 
 Releases are tagged `spec-vX.Y.Z`. Rules: [README.md#versioning](README.md#versioning).
 
-## 0.6.0 — unreleased (M7)
+## 0.6.0 — 2026-12-08 (M7)
 
 Backward compatible with 0.5.
 

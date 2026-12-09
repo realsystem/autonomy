@@ -2,7 +2,7 @@
 
 Python releases are tagged `core-vX.Y.Z`, Go releases `core/go/vX.Y.Z` ([ADR-015](../design/adr/ADR-015-core-library-location-and-consumption.md)).
 
-## 0.7.0 — unreleased (M7)
+## 0.7.0 — 2026-12-08 (M7)
 
 - **Model gateway (C12, ADR-017):** `ModelGateway.complete(request)` takes a task class and the data's privacy, never a provider.
   - Endpoints declare a locality (`cell`, `site`, `owned`, `cloud`). Privacy decides which localities may see the data, checked before connecting and again by a per-endpoint host allowlist (IT-83).
