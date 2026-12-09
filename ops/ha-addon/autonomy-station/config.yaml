@@ -3,7 +3,7 @@
 # event log and sends heartbeats. It never calls a service. Install it as an add-on only: it does
 # not edit configuration.yaml, packages or automations.
 name: Autonomy Field Station
-version: "0.1.0"
+version: "0.2.0"
 slug: autonomy_station
 description: Read-only observer for the Autonomy platform (entity allowlist, local event log, heartbeats)
 url: https://github.com/realsystem/autonomy
@@ -11,6 +11,9 @@ arch: [aarch64, amd64]
 startup: application
 boot: auto
 init: false
+# The status endpoint (GET /status.json, read only) listens on status_port inside the add-on network
+# only: there is no `ports:` entry, so nothing is published to the LAN. The node bot add-on reads it
+# by this add-on's hostname (shown on its Info page).
 # SUPERVISOR_TOKEN for the Home Assistant Core API proxy. No hassio_api: it cannot manage
 # the supervisor, other add-ons or HA itself. (The token is not entity-scoped; the allowlist and
 # the adapter's send-only-read rule are what keep this add-on from writing.)
@@ -22,8 +25,10 @@ options:
     - "sensor.gw3000_*"
   heartbeat_s: 30
   retention_days: 30
+  status_port: 8099
 schema:
   allow:
     - str
   heartbeat_s: int(5,3600)
   retention_days: int(1,365)
+  status_port: int(1024,65535)

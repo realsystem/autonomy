@@ -259,3 +259,77 @@ class TestStation:
         assert cfg.token == "from-file" and cfg.allow == ["sensor.a"]
         monkeypatch.setenv("SUPERVISOR_TOKEN", "from-env")
         assert StationConfig.load(tmp_path / "c.json").token == "from-env"
+
+
+class TestStatusServer:
+    """GET /status.json is the only thing the endpoint serves, and nothing can be written to it."""
+
+    def server(self, doc=b'{"entities": {}}'):
+        from autonomy_core.station import StatusServer
+
+        srv = StatusServer("127.0.0.1", 0, lambda: doc)
+        srv.start()
+        return srv
+
+    def call(self, srv, method="GET", path="/status.json", body=None):
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}{path}", data=body, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, r.read(), dict(r.headers)
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), dict(e.headers)
+
+    def test_serves_the_snapshot_and_nothing_else(self):
+        srv = self.server()
+        try:
+            status, body, headers = self.call(srv)
+            assert status == 200 and json.loads(body) == {"entities": {}}
+            assert headers["Cache-Control"] == "no-store"
+            assert self.call(srv, path="/status.json?x=1")[0] == 200
+            for path in ("/", "/etc/passwd", "/status.json/../x", "/../status.json", "/status"):
+                assert self.call(srv, path=path)[0] == 404, path
+        finally:
+            srv.stop()
+
+    @pytest.mark.parametrize("method", ["POST", "PUT", "DELETE", "PATCH"])
+    def test_no_write_method_is_accepted(self, method):
+        srv = self.server()
+        try:
+            status, body, _ = self.call(srv, method=method, body=b"{}")
+            assert status == 405
+            assert self.call(srv)[1] == b'{"entities": {}}'  # unchanged
+        finally:
+            srv.stop()
+
+    def test_no_snapshot_yet_is_503_not_an_empty_200(self):
+        srv = self.server(doc=b"")
+        try:
+            assert self.call(srv)[0] == 503
+        finally:
+            srv.stop()
+
+    def test_station_serves_what_it_writes(self, tmp_path):
+        import socket
+
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        cfg = StationConfig(db=str(tmp_path / "e.db"), serve_port=port, serve_host="127.0.0.1")
+        st = Station(cfg, EventLog(tmp_path / "e.db"))
+        st.start_server()
+        try:
+            assert self.call(st._server)[0] == 503  # nothing written yet
+            st.write_status()
+            status, body, _ = self.call(st._server)
+            assert status == 200 and json.loads(body)["cell"] == "field-station"
+            assert body == (tmp_path / "status.json").read_bytes()  # the file and the endpoint agree
+        finally:
+            st._server.stop()
+
+    def test_off_by_default(self, tmp_path):
+        st = Station(StationConfig(db=str(tmp_path / "e.db")), EventLog(tmp_path / "e.db"))
+        st.start_server()
+        assert st._server is None

@@ -55,7 +55,7 @@ Two add-ons rather than one keeps the agent (proposer) separate from the gateway
 
 ## 3a. Status path on the Pi (decided 2026-12-08)
 
-The station and the node bot are two add-ons (ADR-018). The station writes its snapshot (`status.json`: last known value per allowlisted entity, connected flag, age) to its own storage and also serves it read-only: `GET /status.json` on an internal add-on port, never published to the LAN and never behind ingress. The bot add-on fetches it by the station's add-on hostname and formats `/farm` and the "not reporting" alert from it. The bot treats an unreachable station like an old file (NOT REPORTING). The endpoint serves only that document and accepts no writes. On an edge box with no Home Assistant add-ons, the bot keeps reading the file path (`FARM_STATUS_FILE`). Status: designed; the endpoint and the bot's URL setting are not built yet (follow-up under M10).
+The station and the node bot are two add-ons (ADR-018). The station writes its snapshot (`status.json`: last known value per allowlisted entity, connected flag, age) to its own storage and also serves it read-only: `GET /status.json` on an internal add-on port, never published to the LAN and never behind ingress. The bot add-on fetches it by the station's add-on hostname and formats `/farm` and the "not reporting" alert from it. The bot treats an unreachable station like an old file (NOT REPORTING). The endpoint serves only that document and accepts no writes. On an edge box with no Home Assistant add-ons, the bot keeps reading the file path (`FARM_STATUS_FILE`). Status: the endpoint is built (`serve_port`, add-on option `status_port`, default 8099); the bot side is `FARM_STATUS_URL` in edge_server.
 
 ## 4. Incremental integration
 

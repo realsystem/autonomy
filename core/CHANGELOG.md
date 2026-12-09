@@ -2,6 +2,10 @@
 
 Python releases are tagged `core-vX.Y.Z`, Go releases `core/go/vX.Y.Z` ([ADR-015](../design/adr/ADR-015-core-library-location-and-consumption.md)).
 
+## Unreleased
+
+- **Station status endpoint:** `StationConfig.serve_port` (0 = off) and `serve_host` start a read-only HTTP server in the Field Station. `GET /status.json` returns the same snapshot as `status.json`; every other path is 404 and every write method 405. For readers on another machine or add-on (the node bot's `/farm`). The Field Station add-on sets it with the `status_port` option (default 8099, add-on network only).
+
 ## 0.7.0 — 2026-12-08 (M7)
 
 - **Model gateway (C12, ADR-017):** `ModelGateway.complete(request)` takes a task class and the data's privacy, never a provider.
