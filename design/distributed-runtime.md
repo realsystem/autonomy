@@ -9,7 +9,7 @@ A **cell** is the unit of deployment, failure and local authority: one machine (
 | Cell | Hardware | Packaging | Roles |
 |---|---|---|---|
 | `field-station` | Raspberry Pi 5, HA OS, Starlink Mini | C10 as HA add-on (planned `edge_server` `ha-addon` packaging [V]) | HA adapter, A01, C06, local Telegram bot |
-| `home-hub` | Home server or PC | `host` (Ubuntu, Docker/systemd) | Owner Console, C15, A02/A03, C07 worker, archive |
+| `home-hub` | Home server (`realsystem/homelab`) | `host` (Ubuntu, k3s; ADR-019) | Owner Console, C15, A02/A03, C07 worker, archive |
 | `vps` | 1 GB Ubuntu VPS | `host` | C07 control plane (public API), relay of last resort |
 | `gpu-pc` | Workstation with GPU | `host` | C07 worker (Ollama, media executors) |
 | `edge-nvr` (optional) | `edge_server` host | `host` | Frigate, power plugins |
