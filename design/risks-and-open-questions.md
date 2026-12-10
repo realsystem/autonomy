@@ -30,7 +30,7 @@ The owner closed every question by accepting the documented default. A decision 
 |---|---|---|---|
 | Q-01 | Dedicated repository for the design | `realsystem/autonomy`, created 2026-11-06 | ADR-014 |
 | Q-02 | Rename the `knowledge` repository? | Yes, to `youtube-answers`; the owner renames it when M19 starts (no design dependency) | M19 |
-| Q-03 | Which machine is the `home-hub` cell? | An always-on low-power server | M6, M14 |
+| Q-03 | Which machine is the `home-hub` cell? | Answered: the `realsystem/homelab` server on single-node k3s (ADR-019) | M6, M14 |
 | Q-04 | Owner root key custody | Hardware key (YubiKey or SoloKey) plus a paper backup. Root rotation re-pins each cell by hand (ADR-016) | M3 |
 | Q-05 | Hosted Tailscale or Headscale? | Hosted Tailscale; revisit at M14 | M14 |
 | Q-06 | Cloud providers for `site`-privacy farm data | Cloud only for owner Q&A. Assessments stay on local models. Node data (`/ask`) never goes to a cloud (ADR-017) | M7 |

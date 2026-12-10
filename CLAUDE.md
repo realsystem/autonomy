@@ -13,7 +13,7 @@ Design package, contract spec, core library (Python and Go) and the laptop lab f
 - Lab (needs Docker, unverified here): `ops/lab/lab.sh up --mock-telegram [--farm|--farm-config|--nodes]`, `verify`, `reset`. `bash -n ops/lab/lab.sh` is verified. Guide: `ops/lab/README.md`.
 
 ## Architecture
-- `design/`: architecture, component contracts, roadmap (M0-M23), `design/adr/` (ADR-001..018, listed in `adr/README.md`), `lab.md`, `node-mesh.md`.
+- `design/`: architecture, component contracts, roadmap (M0-M23), `design/adr/` (ADR-001..019, listed in `adr/README.md`), `lab.md`, `node-mesh.md`.
 - `spec/`: JSON Schemas (`schemas/v0/`), fixtures, vectors, examples and the `autonomy_conformance` CLI. `spec/tools/gen_fixtures.py` generates fixtures, vectors and examples.
 - `core/python/src/autonomy_core/`: envelope, signing, replay, outbox, audit, registry, PDP and gateway (Cedar), approval, evaluator and verifier, models and agents, `peer.py` (node peer requests), station (read-only Home Assistant observer: `wsclient`, `world_ha`, `eventlog`). `core/go/` mirrors envelope, JCS, signing and registry.
 - `ops/lab/`: `lab.sh` orchestrates the whole system in Docker (`authority/`, `farm/` with an HA stand-in and a real-HA path). `ops/ha-addon/autonomy-station/`: the Field Station add-on. `ops/hub/`: hub compose.

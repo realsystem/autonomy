@@ -1,6 +1,6 @@
 # ADR-011: Python and Go; containers and systemd; no Kubernetes
 
-**Status:** Accepted · 2026-11-06
+**Status:** Accepted · 2026-11-06 · superseded in part by [ADR-019](ADR-019-home-hub-on-k3s.md) (the `home-hub` cell's host runtime)
 
 ## Context
 
