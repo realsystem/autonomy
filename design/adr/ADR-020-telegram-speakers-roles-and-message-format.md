@@ -19,10 +19,10 @@ Read in December 2026: the three word their messages differently; only the node 
 | Speaker | Role | May change state? | Commands (owner of) |
 |---|---|---|---|
 | Node bot | Host and operations of its node; fleet and peers; governance | Yes, only with the owner's TOTP (ADR-018), no exception | `/status`, `/diag`, `/logs`, `/fleet`, `/remote`, `/reboot`, `/restart`, `/redeploy`, `/ask`, `/pending`, `/approve`, `/deny`, `/suspend`, `/hold`, `/resume`, `/audit`, `/id`, `/help`, **`/station`** (the Field Station observer: connected, age, last values) |
-| Updater bot | Updates of the processor stack | Yes, only with the owner's TOTP | `/update` and its own `/help` |
+| Updater bot | Updates of the processor stack | Yes, only with the owner's TOTP | `/update`, **`/processor`** (the stack's version and update state; today `/status`), `/id`, `/help` |
 | Farm HA bot | The farm's own view: soil, weather, UNODE nodes, power, Pi and NVR load | **Never**: read-only, no TOTP commands | **`/farm`** (what `/status` answers today), `/help` |
 
-The node bot's `/farm` is renamed `/station`: it reports the observer's health and its allowlisted values, which is a different question from the farm's state. The farm HA bot's `/status` becomes `/farm`. The two bots then never answer the same command. In a private chat the bot addressed is unambiguous; in a group the owner can address one bot with `/command@botname`. The farm HA bot keeps its rule that every reply goes to the allowed chat and never to the sender.
+`/id` and `/help` may be answered by every bot (each lists only its own commands). Every other command has one owner. The node bot's `/farm` is renamed `/station`: it reports the observer's health and its allowlisted values, which is a different question from the farm's state. The farm HA bot's `/status` becomes `/farm`, and the updater's `/status` becomes `/processor`. No two bots then answer the same command. In a private chat the bot addressed is unambiguous; in a group the owner can address one bot with `/command@botname`. The farm HA bot keeps its rule that every reply goes to the allowed chat and never to the sender.
 
 **2. One message format, written once here and implemented by each speaker.**
 
@@ -62,7 +62,7 @@ The node bot's `/farm` is renamed `/station`: it reports the observer's health a
 
 - Renaming the node bot's `/farm` to `/station` breaks muscle memory and the lab: `lab.sh` scenarios (`farm-bot`, `farm-config-bot`) send `/farm`, and several `verify` steps wait for lower-case phrases (`edge server`, `connected to home assistant`, `waits for you as`, `approval(s) waiting`, `approved; the action is`). Those patterns change together with the wording, in the same pull requests.
 - The node bot's command menu (`setMyCommands`) and `/help` change; the farm HA bot's `/status` stops working (it says so for one release).
-- The updater bot's command is `/update`; the node bot keeps `/redeploy` for its own stack. They share the TOTP rule, not code.
+- The updater bot's `/status` becomes `/processor`; its `/update` stays, and the node bot keeps `/redeploy` for its own stack. They share the TOTP rule, not code.
 - Messages from the add-on node and the edge box are identical in form (same bot code).
 - An alert always names its node, so a group with several nodes is readable. A node with no configured label shows `[unnamed]` until one is set.
 
