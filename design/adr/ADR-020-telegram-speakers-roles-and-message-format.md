@@ -12,7 +12,8 @@ An owner runs one or more sites. A site has a Pi with Home Assistant and an NVR 
 2. **Every bot names its node** in every message (`Status [example-nvr]`). The label is set once per bot and is only a label.
 3. **`/status` is the same command on every bot and describes that bot's own machine**, with a fixed layout: icon and summary, `Attention`, `Host` (CPU, Memory, Disk, Temp, Uptime), then role sections (pi: Home Assistant, Sensors, Power; nvr: Frigate, Cameras, Storage), then Peers. `/help` and `/id` are answered by every bot and list only that bot's own commands. No command is renamed.
 4. **State-changing commands exist only on bots that verify the owner's TOTP** (ADR-018, unchanged). A read-only bot, such as a Home Assistant package, never gets one.
-5. **Public and private split**: the template, the examples and the reference implementations live in public repositories (`autonomy`, `edge_server`, `processor`). Site specifics (names, entities, probes, chat ids) live only in the private site repositories, which implement this format and use the golden examples as their tests.
+5. **Secrets and names** (amended 2026-12-11, see [telegram-messages.md](../telegram-messages.md)): token, chat ids and TOTP secret come only from `secret://` references; messages never contain chat ids, raw API replies or request URLs; an unauthorised sender gets nothing except `/id`; labels, bot usernames and entity ids never encode a place name.
+6. **Public and private split**: the template, the examples and the reference implementations live in public repositories (`autonomy`, `edge_server`, `processor`). Site specifics (names, entities, probes, chat ids) live only in the private site repositories, which implement this format and use the golden examples as their tests.
 
 ## Alternatives
 
