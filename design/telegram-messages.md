@@ -16,8 +16,12 @@ private site repository), speaks as described here, so several bots in one group
 - Every message names its node, in brackets after the title: `Status [example-nvr]`.
 - Label: lower case letters, digits and `-`, at most 24 characters, set once per bot (`EDGE_NODE`, the add-on
   `node` option, a Home Assistant helper). A bot with no label shows `[unnamed]`.
-- Suggested pattern: `<site>-pi`, `<site>-nvr`. The label is only a label: never use it in paths, container names or
-  unit names.
+- Pattern: `<role>-<letter>`, for example `pi-a`, `nvr-a` for one site and `pi-b`, `nvr-b` for another. Labels must be
+  unique across all the owner's bots. A label, a bot username and a Home Assistant entity id must not encode a place
+  name, an address or the owner's name: the label is read aloud in chats and shows up in screenshots and logs. The
+  label is only a label: never use it in paths, container names or unit names.
+- The Home Assistant Telegram integration names its event entity after the bot (`event.<bot>_update_event`). A site
+  renames it to a neutral id (for example `event.telegram_update`); the same goes for any helper it creates.
 
 ## Message layout
 
@@ -40,7 +44,25 @@ private site repository), speaks as described here, so several bots in one group
   at a line boundary; bigger content goes out as a file.
 - **Escaping**: one function per bot escapes for its parse mode. Message builders never write markup. The only
   markup is a monospace block for columnar details.
-- **Never in a message**: tokens, TOTP codes, passwords, job input or results, public addresses of the owner's sites.
+- **Never in a message**: tokens, TOTP codes, passwords, job input or results, public addresses of the owner's sites, chat ids, raw API replies, and error text that contains a request URL (a Bot API URL contains the token: `/bot<token>/<method>`). An error goes out as what failed in plain words, never as the library's exception text.
+
+## Secrets in bots
+
+- **Where they come from.** The bot token, the allowed chat or user ids and the TOTP secret come only from `secret://` references (ADR-013), resolved at start. Never from argv, never from git, never printed or logged.
+- **Redaction.** At start the bot registers the token and the TOTP secret with the redactor (in `autonomy_core`: `REDACTOR.register`, and the redacting log filter on every handler). A bot that cannot load the redactor says so in its log, once, instead of running without it.
+- **Request URLs.** HTTP-client exception text for a Bot API call is masked or replaced: the `/bot<token>/` form is removed before anything is logged or sent (Go's `*url.Error` and Python's `http.client.InvalidURL` both carry the URL).
+- **Test.** Every implementation has a golden test that makes a request fail (connection refused, a malformed URL) and checks that neither the captured log lines nor the message text contain the token.
+- **Provisioning.** One secret at a time, entered with hidden input on the node (the `set NAME` gate of ADR-013, not a chat message, not a file on a flash drive, not a command line). A token that appears anywhere else is revoked at BotFather and replaced.
+
+### Automating Home Assistant
+
+Setup scripts that drive Home Assistant (config flows, the REST API) never print or log a raw API reply. A config-flow form that is shown again after a rejected submit echoes the submitted token in `suggested_value` (VERIFIED with the Telegram bot flow on Home Assistant 2026.12.2). Payload files are 0600 and deleted right after use, and a secret is never a command-line argument. Report the outcome in words, not the reply.
+
+### Who is answered
+
+- Authorisation is by the sender's id, taken from `secret://`. A message from anyone else gets **no answer, except `/id`**, which returns only the sender's own id (needed to fill the allow list). No "not authorised" text, no help text, no `/start` reply; the bot logs the id and the command name, not the message text.
+- Alerts go only to the configured chat(s). A reply to a command goes to the chat the command came from, and only for an authorised sender. State-changing commands are accepted only in a private chat with the bot, so a code typed in a group never counts.
+- A bot built as Home Assistant automations replies only to the configured notify chat, never to the sender of an unknown message.
 
 ## `/status` (every bot answers it, about its own machine)
 
