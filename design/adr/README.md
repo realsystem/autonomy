@@ -21,5 +21,6 @@
 | [ADR-017](ADR-017-model-gateway-and-agent-host-in-core.md) | Model Gateway and Agent Host built in `autonomy-core`; `jarvis` out of scope | Accepted |
 | [ADR-018](ADR-018-independent-nodes-peer-mesh-and-owner-totp.md) | Independent nodes, HAOS node managed from the edge, peer protocol, owner TOTP for every state change | Accepted |
 | [ADR-019](ADR-019-home-hub-on-k3s.md) | The `home-hub` cell runs on single-node k3s (the homelab server) | Accepted |
+| [ADR-020](ADR-020-telegram-speakers-roles-and-message-format.md) | Every Telegram bot speaks one format and says which node it is; `/status` is the same command everywhere | Accepted |
 
 Provisional decisions (ADR-006, ADR-007) are expected to change when their revisit condition is met. ADR-004 was accepted on 2026-12-08: the Cedar PDP runs in CI and in the lab; its revisit condition (Cedar Python binding maturity, R-04) stays listed in the ADR.

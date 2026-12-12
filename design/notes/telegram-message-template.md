@@ -1,6 +1,6 @@
 # Note: one message template for the edge_server Telegram bot
 
-Status: handoff note, not a decision. If the work changes a decision in the design package,
+Status: superseded 2026-12-11 by [ADR-020](../adr/ADR-020-telegram-speakers-roles-and-message-format.md) and [telegram-messages.md](../telegram-messages.md) (node label after the title; one format for all bots). Kept as background. Original status: handoff note, not a decision. If the work changes a decision in the design package,
 write an ADR for it. Written 2026-12-11 from a read of `edge_server` `main`
 (`telegram-bot/bot.py`). Nothing in it was implemented or tested.
 
