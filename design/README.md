@@ -80,7 +80,7 @@ Details: [development-roadmap.md](development-roadmap.md) · [integration-strate
 | [field-station-reference-deployment.md](field-station-reference-deployment.md) | First reference deployment, step by step |
 | [architecture-tests.md](architecture-tests.md) | The 14 scenario tests and the design changes they forced |
 | [risks-and-open-questions.md](risks-and-open-questions.md) | Risks, owner decisions, unresolved questions |
-| [adr/](adr/README.md) | 18 architecture decision records |
+| [adr/](adr/README.md) | 20 architecture decision records |
 | [diagrams/](diagrams/) | Mermaid sources: system context, logical, dependencies, deployment, agent lifecycle, execution lifecycle, authority model, action state machine |
 
 ## Answers to the three questions
