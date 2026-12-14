@@ -451,7 +451,7 @@ cmd_verify() {
   local log="$LAB_DIR/processor/mock-llm/mock-llm.jsonl" code
   { : > "$log"; } 2>/dev/null || true
 
-  step status;   tg POST /_lab/clear '{}' >/dev/null; cmd_say "/status"; wait_reply 'edge server' 60; ok
+  step status;   tg POST /_lab/clear '{}' >/dev/null; cmd_say "/status"; wait_reply 'status \[' 60; ok
 
   step ask;      tg POST /_lab/clear '{}' >/dev/null; cmd_say "/ask how is the node?"
   wait_reply 'mock-llm' 90

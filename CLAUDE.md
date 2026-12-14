@@ -4,7 +4,7 @@ Design package, contract spec, core library (Python and Go) and the laptop lab f
 
 ## Commands
 - No root build. Python 3.10+; no network here, so there is no `pip install`: the tests below run from source (pytest, jsonschema, PyYAML, cryptography are already installed). CI uses `pip install ".[test]"` in `core/python` and `./spec[test]` in `spec`.
-- Core tests: `cd core/python && python3 -m pytest -q` (246 passed, 2 skipped, 18 s; `pythonpath = src` is configured). One file: `python3 -m pytest -q tests/test_peer.py`; one test: `tests/test_peer.py::test_reboot_is_allowed_with_a_grant_and_a_code`.
+- Core tests: `cd core/python && python3 -m pytest -q` (254 passed, 2 skipped, 25 s; `pythonpath = src` is configured). One file: `python3 -m pytest -q tests/test_peer.py`; one test: `tests/test_peer.py::test_reboot_is_allowed_with_a_grant_and_a_code`.
 - Cedar policy tests skip without `cedarpy` (CI installs `.[test,cedar]`): `tests/test_pdp_gateway.py` runs only its non-Cedar half here (unverified with Cedar).
 - Core lint and types (CI): `ruff check src tests`; `ruff format --check src tests`; `mypy src` (needs `types-PyYAML`; without it station.py fails on `yaml`).
 - Go core: `cd core/go && go vet ./... && go test -race -count=1 ./...`; `gofmt -l .` must print nothing. Python and Go must agree: `cd core/python && python3 -m pytest -q tests/test_cross_go.py`.
@@ -13,7 +13,7 @@ Design package, contract spec, core library (Python and Go) and the laptop lab f
 - Lab (needs Docker, unverified here): `ops/lab/lab.sh up --mock-telegram [--farm|--farm-config|--nodes]`, `verify`, `reset`. `bash -n ops/lab/lab.sh` is verified. Guide: `ops/lab/README.md`.
 
 ## Architecture
-- `design/`: architecture, component contracts, roadmap (M0-M23), `design/adr/` (ADR-001..019, listed in `adr/README.md`), `lab.md`, `node-mesh.md`.
+- `design/`: architecture, component contracts, roadmap (M0-M23), `design/adr/` (ADR-001..020, listed in `adr/README.md`), `lab.md`, `node-mesh.md`, `telegram-messages.md` (the one message format and `/status` layout of every Telegram bot, ADR-020).
 - `spec/`: JSON Schemas (`schemas/v0/`), fixtures, vectors, examples and the `autonomy_conformance` CLI. `spec/tools/gen_fixtures.py` generates fixtures, vectors and examples.
 - `core/python/src/autonomy_core/`: envelope, signing, replay, outbox, audit, registry, PDP and gateway (Cedar), approval, evaluator and verifier, models and agents, `peer.py` (node peer requests), station (read-only Home Assistant observer: `wsclient`, `world_ha`, `eventlog`). `core/go/` mirrors envelope, JCS, signing and registry.
 - `ops/lab/`: `lab.sh` orchestrates the whole system in Docker (`authority/`, `farm/` with an HA stand-in and a real-HA path). `ops/ha-addon/autonomy-station/`: the Field Station add-on. `ops/hub/`: hub compose.
