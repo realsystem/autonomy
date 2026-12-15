@@ -39,6 +39,7 @@ from .keys import (
     verify,
 )
 from .signing import sha256_tagged
+from .state import StateProblem, quarantine, read_state
 
 REGISTRY_FORMAT = 1
 SIGNERS = ("owner:root", "owner:ops")
@@ -311,15 +312,48 @@ def verify_registry(
 
 
 class RegistryStore:
-    """A cell's pinned root key and last accepted registry, in ``state_dir``."""
+    """A cell's pinned root key and last accepted registry, in ``state_dir``.
+
+    ADR-021: the pin is identity state. A pin file that exists but cannot be read is never
+    treated as "no pin" (that would re-pin whatever root is offered next): ``accept`` refuses and
+    the file stays as it is. An unreadable accepted registry is quarantined; the cell then has
+    no registry until one is accepted again.
+    """
 
     def __init__(self, state_dir: Path | str):
         self.dir = Path(state_dir)
         self.pin_path = self.dir / "owner-root.pub"
         self.doc_path = self.dir / "registry.json"
         self.sig_path = self.dir / "registry.sig.json"
+        self.problem: StateProblem | None = None
+        self._pin_unreadable = False
+        self._check_pin()
+
+    def _check_pin(self) -> None:
+        """Sets ``problem`` when the pin file exists but does not hold a public key."""
+        try:
+            text = self.pin_path.read_bytes().decode("ascii").strip()
+            decode_public_key(text)
+        except FileNotFoundError:
+            self._pin_unreadable = False
+            return
+        except (OSError, ValueError, UnicodeDecodeError):
+            self._pin_unreadable = True
+            self.problem = StateProblem(
+                str(self.pin_path),
+                "pinned owner root unreadable",
+                "no registry is accepted until the pin is restored; the file is left as it is",
+                None,
+                True,
+            )
+            return
+        self._pin_unreadable = False
 
     def pinned_root(self) -> str | None:
+        """The pinned root, or None. Also None when the pin file is unreadable: use
+        ``problem`` / ``accept`` (which refuses) to tell the two cases apart."""
+        if self._pin_unreadable:
+            return None
         try:
             text = self.pin_path.read_text().strip()
         except OSError:
@@ -328,13 +362,25 @@ class RegistryStore:
 
     def current(self, root: str | None = None, now: float | None = None) -> Registry | None:
         """The last accepted registry, re-verified, or None."""
-        try:
-            doc = json.loads(self.doc_path.read_text())
-            sig = json.loads(self.sig_path.read_text())
-        except (OSError, ValueError):
+        if self._pin_unreadable and root is None:
+            return None
+        if not self.doc_path.exists() and not self.sig_path.exists():
+            return None
+        pair, problem = read_state(
+            self.doc_path,
+            lambda raw: (_json_object(raw), _json_object(self.sig_path.read_bytes())),
+            what="accepted registry unreadable",
+            effect="no registry until one is accepted again",
+        )
+        if problem is not None:
+            self.problem = problem
+            if self.sig_path.exists():
+                quarantine(self.sig_path)
+            return None
+        if pair is None:  # the document is missing but the signature is not
             return None
         try:
-            return verify_registry(doc, sig, root=root or self.pinned_root(), now=now)
+            return verify_registry(pair[0], pair[1], root=root or self.pinned_root(), now=now)
         except Reject:
             return None
 
@@ -347,7 +393,10 @@ class RegistryStore:
         now: float | None = None,
     ) -> Registry:
         """Verify an offered registry against the pin and the current one; on success it
-        becomes current (and pins the root on first use). Raises Reject."""
+        becomes current (and pins the root on first use). Raises Reject, also when the pin file
+        exists but is unreadable (never a first-use re-pin)."""
+        if self._pin_unreadable and root is None:
+            raise Reject("pin unreadable", f"{self.pin_path.name} exists but is not a public key")
         pin = root or self.pinned_root()
         held = self.current(pin, now)
         reg = verify_registry(doc, signature, root=pin, previous=held.signature if held else None, now=now)
@@ -357,7 +406,15 @@ class RegistryStore:
         if held is None or held.hash != reg.hash or held.serial != reg.serial:
             atomic_write(self.doc_path, json.dumps(reg.doc, ensure_ascii=False))
             atomic_write(self.sig_path, json.dumps(reg.signature, ensure_ascii=False))
+        self.problem = None
         return reg
+
+
+def _json_object(raw: bytes) -> dict[str, Any]:
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise ValueError("not an object")
+    return data
 
 
 def fingerprint(key_text: str) -> str:

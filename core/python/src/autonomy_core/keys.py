@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import os
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
@@ -17,11 +18,13 @@ __all__ = [
     "Ed25519PrivateKey",
     "Ed25519PublicKey",
     "KeyRing",
+    "KeyUnreadable",
     "b64url_decode",
     "b64url_encode",
     "decode_public_key",
     "encode_public_key",
     "generate_private_key",
+    "load_or_create_private_key",
     "load_private_key",
     "private_key_from_seed",
     "save_private_key",
@@ -61,14 +64,60 @@ def load_private_key(path: str | Path) -> Ed25519PrivateKey:
 
 
 def save_private_key(key: Ed25519PrivateKey, path: str | Path) -> None:
-    """Write as PEM, readable by the owner only."""
+    """Write as PEM, readable by the owner only. Atomic: a crash leaves the old file or the new
+    one (temp file created 0600, fsync, rename, fsync of the directory)."""
     p = Path(path)
     pem = key.private_bytes(
         serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
     )
-    p.touch(mode=0o600, exist_ok=True)
-    p.chmod(0o600)
-    p.write_bytes(pem)
+    tmp = p.with_name(p.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            os.fchmod(f.fileno(), 0o600)
+            f.write(pem)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+    try:
+        dfd = os.open(p.parent, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(dfd)
+    except OSError:
+        pass
+    finally:
+        os.close(dfd)
+
+
+class KeyUnreadable(ValueError):
+    """A key file exists but is not a usable Ed25519 key. The file is left untouched."""
+
+
+def load_or_create_private_key(path: str | Path) -> Ed25519PrivateKey:
+    """Load the key at ``path``; create and save one only when the file does not exist.
+
+    An existing file that cannot be read or is not an Ed25519 key raises
+    :class:`KeyUnreadable` and is never replaced: a new key would change the component's
+    identity silently (ADR-021).
+    """
+    p = Path(path)
+    if not os.path.lexists(p):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        key = generate_private_key()
+        save_private_key(key, p)
+        return key
+    try:
+        return load_private_key(p)
+    except (OSError, ValueError, TypeError) as exc:
+        raise KeyUnreadable(f"{p} exists but is not a usable Ed25519 key ({type(exc).__name__})") from exc
 
 
 def encode_public_key(key: Ed25519PrivateKey | Ed25519PublicKey) -> str:
