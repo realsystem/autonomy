@@ -221,12 +221,15 @@ def audit_chain() -> list[dict]:
     return out
 
 
-def grant() -> dict:
+def grant(unit: str | None = None) -> dict:
+    value_range: dict = {"min": 30, "max": 200}
+    if unit is not None:
+        value_range["unit"] = unit
     return sign({
-        "grant_id": "grt_2026_11_farm_helpers", "grantee": "agent:field-station", "responsibility": "irrigation.recommendation",
+        "grant_id": "grt_2026_11_farm_helpers" if unit is None else "grt_2026_11_farm_helpers_unit", "grantee": "agent:field-station", "responsibility": "irrigation.recommendation",
         "autonomy_level": "A2", "actions": ["ha.helper.set"],
         "resources": {"entities": [HELPER, "input_text.farm_agent_daily_note"]},
-        "constraints": {"max_per_day": 4, "value_range": {"min": 30, "max": 200}, "cells": ["field-station"], "power_stage_min": "normal", "max_risk_class": "R1"},
+        "constraints": {"max_per_day": 4, "value_range": value_range, "cells": ["field-station"], "power_stage_min": "normal", "max_risk_class": "R1"},
         "requires_verification": True, "valid_from": "2026-11-10T00:00:00Z", "expires": "2026-12-10T00:00:00Z", "issued_by": "owner:ops",
     }, "grant")
 
@@ -398,7 +401,15 @@ def valid_fixtures() -> dict[str, dict[str, object]]:
                                         schema="health", n=3),
         },
         "manifest": {"agent-field-station": manifest_agent()},
-        "health": {"ok": {"status": "ok", "component_id": "svc:job-service", "version": "1.4.0", "uptime_s": 86400}},
+        "health": {
+            "ok": {"status": "ok", "component_id": "svc:job-service", "version": "1.4.0", "uptime_s": 86400},
+            "node-with-hold": {"status": "degraded", "component_id": "svc:node-bot", "version": "1.2.0", "uptime_s": 3600,
+                               "hold_mode": "hold", "owner_contact_age_s": 172800,
+                               "features_off": [{"id": "governed-actions", "reason": "approval state could not be read"}],
+                               "checks": [{"name": "state.approvals", "ok": False, "impact": "approvals unreadable; ask again", "safety": False}]},
+            "no-owner-contact-yet": {"status": "ok", "component_id": "svc:node-bot", "version": "1.2.0",
+                                     "hold_mode": "none", "features_off": [], "owner_contact_age_s": None},
+        },
         "ready": {"degraded": {"status": "degraded", "checks": [{"name": "sqlite", "ok": True}, {"name": "model-gateway", "ok": False, "impact": "recommendations paused"}], "config_hash": CONFIG_HASH}},
         "cell-status": {"field-station": {"cell": "field-station", "registry_hash": REGISTRY_HASH, "policy_bundle": "2026.11.06-1", "power_stage": "normal", "suspended": False,
                                           "peers": [{"cell": "home-hub", "reachable": True, "last_seen_at": "2026-11-06T18:19:40Z", "registry_hash": REGISTRY_HASH}]}},
@@ -407,7 +418,12 @@ def valid_fixtures() -> dict[str, dict[str, object]]:
         "log-record": {"info": {"ts": T0, "level": "info", "component_id": "svc:action-gateway", "instance_id": "svc:action-gateway@field-station",
                                 "msg": "action succeeded", "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736", "span_id": "00f067aa0ba902b7", "correlationid": CORR,
                                 "action_id": "act_01JC9Q40000000000000000001"}},
-        "grant": {"farm-helpers": grant()},
+        "grant": {"farm-helpers": grant(), "farm-helpers-unit": grant("%")},
+        "observation": {
+            "number-with-unit": {"value": 18.4, "unit": "%", "valid": True, "observed_at": "2026-11-06T18:20:09Z"},
+            "state-without-unit": {"value": "on", "valid": True, "observed_at": "2026-11-06T18:20:09Z"},
+            "stale-no-value": {"value": None, "valid": False, "observed_at": "2026-11-06T17:20:09Z"},
+        },
         "action-proposal": {"climate-factor": p},
         "evaluation": {"ok": evaluation(), "escalate": evaluation_escalate()},
         "decision-request": {"climate-factor": decision_request()},
@@ -557,6 +573,17 @@ def invalid_fixtures() -> list[tuple[str, str, str, str, object]]:
 
     case("health", "failed-check-without-impact", "impact is mandatory on failed checks", "'impact' is a required property",
          v["ready"]["degraded"] | {"component_id": "svc:job-service", "version": "1.4.0"}, setp(["checks", 1, "impact"], DELETE))
+    h = v["health"]["node-with-hold"]
+    case("health", "unknown-hold-mode", "hold_mode is none, hold or suspend", "is not one of", h, setp(["hold_mode"], "paused"))
+    case("health", "feature-off-without-reason", "a feature that is off says why", "'reason' is a required property", h, setp(["features_off", 0, "reason"], DELETE))
+    case("health", "feature-off-bad-id", "feature ids are names", "does not match", h, setp(["features_off", 0, "id"], "Governed Actions"))
+    case("health", "negative-owner-contact-age", "an age is not negative", "less than the minimum", h, setp(["owner_contact_age_s"], -1))
+    obs = v["observation"]["number-with-unit"]
+    case("observation", "number-without-unit", "a numeric value carries its unit", "'unit' is a required property", obs, setp(["unit"], DELETE))
+    case("observation", "missing-valid", "validity is explicit", "'valid' is a required property", obs, setp(["valid"], DELETE))
+    case("observation", "bad-observed-at", "observed_at is an RFC 3339 UTC time", "does not match", obs, setp(["observed_at"], "yesterday"))
+    case("observation", "empty-unit", "a unit is not empty", "should be non-empty", obs, setp(["unit"], ""))
+    case("grant", "empty-range-unit", "a range unit is not empty", "should be non-empty", g, setp(["constraints", "value_range", "unit"], ""), G)
     case("ready", "missing-config-hash", "readiness exposes the effective config hash", "'config_hash' is a required property", v["ready"]["degraded"], setp(["config_hash"], DELETE))
     case("error", "retryable-validation", "validation errors are not retryable", "False was expected", v["error"]["policy-denied"], setp(["error", "retryable"], True))
     case("error", "unknown-family", "known code families only", "code", v["error"]["policy-denied"], setp(["error", "code"], "oops.failed"))

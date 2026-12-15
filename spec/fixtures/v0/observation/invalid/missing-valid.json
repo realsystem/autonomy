@@ -1,0 +1,9 @@
+{
+  "description": "validity is explicit",
+  "expect": "'valid' is a required property",
+  "instance": {
+    "value": 18.4,
+    "unit": "%",
+    "observed_at": "2026-11-06T18:20:09Z"
+  }
+}

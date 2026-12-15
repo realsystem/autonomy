@@ -35,7 +35,11 @@
         "value_range": {
           "type": "object",
           "required": ["min", "max"],
-          "properties": {"min": {"type": "number"}, "max": {"type": "number"}},
+          "properties": {
+            "min": {"type": "number"},
+            "max": {"type": "number"},
+            "unit": {"description": "Unit of min and max (for example %, degC, L). Optional in 0.7; a consumer that knows the unit of the value it checks may compare it.", "type": "string", "minLength": 1, "maxLength": 32}
+          },
           "additionalProperties": false
         },
         "cells": {"type": "array", "minItems": 1, "items": {"$ref": "common.schema.json#/$defs/cell"}, "uniqueItems": true},

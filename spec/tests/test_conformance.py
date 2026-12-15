@@ -184,7 +184,7 @@ def test_compat_identical(schemas_copy):
 def test_compat_allows_optional_field_and_new_schema(schemas_copy):
     edit(schemas_copy, "job", lambda d: d["properties"].update(labels={"type": "object"}))
     edit(schemas_copy, "envelope", lambda d: d.update(description="reworded"))
-    (schemas_copy / "observation.schema.json").write_text(json.dumps({"$id": "x", "type": "object"}))
+    (schemas_copy / "example-new.schema.json").write_text(json.dumps({"$id": "x", "type": "object"}))
     assert breaking(schemas_copy) == []
 
 
