@@ -17,7 +17,7 @@ BASE_URI = f"https://autonomy.local/spec/v{MAJOR}/"
 
 # Contract name (as used in manifest "contracts") -> schemas it covers.
 CONTRACTS = {
-    "envelope": ["envelope"],
+    "envelope": ["envelope", "observation"],
     "health": ["health", "ready", "cell-status"],
     "error": ["error"],
     "logging": ["log-record"],

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autonomy.local/spec/v0/observation.schema.json",
+  "title": "Observation",
+  "description": "Data of an observation.* event: one reading of a sensor or state, with its unit and whether it can be trusted.",
+  "type": "object",
+  "required": [
+    "value",
+    "valid",
+    "observed_at"
+  ],
+  "properties": {
+    "value": {
+      "description": "The reading. Null when there is none (valid is then false).",
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ]
+    },
+    "unit": {
+      "description": "Unit of a numeric value (for example %, degC, L, kPa). Required when value is a number.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "valid": {
+      "description": "false when the source says the reading cannot be used (stale, stuck, unavailable). A consumer never treats an invalid value as a good reading.",
+      "type": "boolean"
+    },
+    "observed_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    }
+  },
+  "additionalProperties": true,
+  "if": {
+    "properties": {
+      "value": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "value"
+    ]
+  },
+  "then": {
+    "required": [
+      "unit"
+    ]
+  }
+}

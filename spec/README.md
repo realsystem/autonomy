@@ -22,7 +22,7 @@ A component joins Autonomy by passing these schemas and rules in its own CI — 
 | Contract (manifest name) | Schemas | Design § |
 |---|---|---|
 | — | `common` (shared definitions), `manifest` | §1, §2 |
-| `envelope` | `envelope` | §3 |
+| `envelope` | `envelope`, `observation` (data of `observation.*` events) | §3 |
 | `health` | `health` (liveness and `health.reported` data), `ready`, `cell-status` | §4 |
 | `error` | `error` | §7 |
 | `logging` | `log-record` | §6 |

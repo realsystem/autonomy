@@ -1,0 +1,9 @@
+{
+  "description": "a numeric value carries its unit",
+  "expect": "'unit' is a required property",
+  "instance": {
+    "value": 18.4,
+    "valid": true,
+    "observed_at": "2026-11-06T18:20:09Z"
+  }
+}

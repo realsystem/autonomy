@@ -1,0 +1,22 @@
+{
+  "status": "degraded",
+  "component_id": "svc:node-bot",
+  "version": "1.2.0",
+  "uptime_s": 3600,
+  "hold_mode": "hold",
+  "owner_contact_age_s": 172800,
+  "features_off": [
+    {
+      "id": "governed-actions",
+      "reason": "approval state could not be read"
+    }
+  ],
+  "checks": [
+    {
+      "name": "state.approvals",
+      "ok": false,
+      "impact": "approvals unreadable; ask again",
+      "safety": false
+    }
+  ]
+}

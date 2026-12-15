@@ -1,0 +1,10 @@
+{
+  "description": "observed_at is an RFC 3339 UTC time",
+  "expect": "does not match",
+  "instance": {
+    "value": 18.4,
+    "unit": "%",
+    "valid": true,
+    "observed_at": "yesterday"
+  }
+}

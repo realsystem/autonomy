@@ -2,6 +2,14 @@
 
 Releases are tagged `spec-vX.Y.Z`. Rules: [README.md#versioning](README.md#versioning).
 
+## 0.7.0 — unreleased (ADR-021)
+
+Backward compatible with 0.6 (`compat` against `spec-v0.6.0`: 0 breaking, 6 compatible). Additive only; the policy engine is unchanged.
+
+- `health`: optional `hold_mode` (`none`, `hold` or `suspend`), `features_off` (an array of `{id, reason}`: features that cannot run and why) and `owner_contact_age_s` (integer seconds since the owner's last accepted message, or null when there has been none; shown, never acted on). New `$defs.feature_off`. Failed state files appear as ordinary `checks` named `state.<store>`. No health ladder `level` is added.
+- New schema `observation` (data of `observation.*` events, covered by the `envelope` contract): `value` (number, string, boolean or null), `unit`, `valid`, `observed_at`. `unit` is required when `value` is a number. Conformance validates it when an envelope carries `dataschema` for it; no event type is bound to it yet.
+- `grant`: optional `constraints.value_range.unit`. Schema and documentation only: nothing compares it to the unit of an observation yet.
+
 ## 0.6.0 — 2026-12-08 (M7)
 
 Backward compatible with 0.5.
