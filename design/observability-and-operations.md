@@ -19,7 +19,7 @@ Logs and traces may be lost under pressure; audit and events may not.
 
 - Every component: JSON logs + OTel SDK with file exporter (works offline), `traceparent` propagation.
 - Hub: OTel Collector → Grafana Tempo or Jaeger for traces (Jaeger is already in `talk`'s compose [V]), Prometheus + Grafana for metrics, Loki optional.
-- Cells push buffered telemetry when the link is up; under power stage `conserve`, telemetry shipping pauses [V: power gating in edge_server].
+- Cells push buffered telemetry when the link is up; under power stage `conserve`, telemetry shipping pauses (**[D]** designed, not yet built: a consumer node validates the thresholds in its config, but nothing acts on them yet).
 
 LLM-specific telemetry follows OpenTelemetry GenAI semantic conventions where stable. These conventions are still evolving and now live in a dedicated repository [R], so the version is pinned in C17's config and upgrades are deliberate.
 

@@ -57,7 +57,7 @@ Self-hosting the coordination server (Headscale) is an option for sovereignty; i
 | R1 actions within grants | Continue (e.g. helper writes) |
 | R2 needing approval | Telegram unreachable → wait until expiry, then close; nothing executes |
 | Agent intelligence | A01 falls back to local model or rule-based summary; cloud-only tasks skipped |
-| Alerts | Queued; summary when link returns (as `edge_server` does for Telegram outages [V]) |
+| Alerts | **[D]** designed, not yet built: queued, with a summary when the link returns. Today a failed send is logged and dropped |
 | Revocations | Not received until reconnect → bounded by grant expiry (default ≤ 30 d; R2 grants ≤ 7 d) |
 
 **Long partition (days):** grants close to expiry are not renewed automatically; when a grant expires offline, the corresponding agent drops to A1 (recommend-only). Stored schedules in OpenSprinkler continue regardless (fail toward watering, per farm design D9 [V]).
@@ -99,7 +99,7 @@ Reuse `edge_server` mechanisms [V]: 60 s signed heartbeats, 5-min suspicion, mul
 | `ha-addon` | Add-on image pinned to a release tag [V]; HA backup taken before update |
 | Job Service, workers | Go binaries via systemd units (existing [V]) |
 
-Rolling upgrade: one cell at a time; readiness must pass within 5 min or automatic rollback; upgrades blocked below power stage `normal` [V].
+Rolling upgrade: one cell at a time; readiness must pass within 5 min or automatic rollback; upgrades blocked below power stage `normal` (**[D]** designed, not yet built).
 
 ## 9. Backup and disaster recovery
 

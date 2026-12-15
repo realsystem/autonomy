@@ -17,7 +17,7 @@ Identifiers are stable across the package: **C** = platform component, **A** = s
 | C07 | Job Service | `processor` | Refactor | Durable jobs, leases, retries, DLQ, workers, executors | C01, C02 | Job, worker API | High | P1 | Working; Autonomy options merged (processor #1–#2: CI, idempotency, trace, signed workers, retention, cancel, `llm.chat`); control plane hosted on the edge server (edge_server #37) |
 | C08 | Workflow Coordinator | — | New (library first) | Multi-step workflows with compensation over C07 | C07 | Workflow, Step | Medium | P2 | Not started |
 | C09 | Event Log & Messaging | `edge_server` Outbox/SeenStore | Refactor | Per-cell append-only event log, topics, store-and-forward sync | C01, C02 | Envelope, sync API | High | P0 | Partial |
-| C10 | Cell Runtime | `edge_server` | Refactor | Per-cell daemon: identity, health, local hosting of C04/C06/C09/C16, updates, power stages | C02–C04, C06, C09 | Health, cell API | Medium | P1 | Partial |
+| C10 | Cell Runtime | `edge_server` | Refactor | Per-cell daemon: identity, health, local hosting of C04/C06/C09/C16, updates, power stages (**[D]** designed, not yet built: thresholds are validated, nothing gates on them) | C02–C04, C06, C09 | Health, cell API | Medium | P1 | Partial |
 | C11 | Agent Host | `farm_agent` loop (pattern only) | New (ADR-017) | Runs agents: budgets, tool binding, trust isolation, memory access | C02, C12, C06, C15 | Agent manifest, Plan | Medium | P1 | In progress: `core` AgentHost (manifest-bound tools, proposals only, budgets, suspend cancels); `edge_server` /ask |
 | C12 | Model Gateway | — (four direct Ollama clients to replace); local inference through `processor` (C07) `llm.chat` on the home GPU server | New (ADR-017) | Provider abstraction, routing (privacy/cost/latency), fallback, budgets | C02 | `LLMProvider` port, usage events | High | P1 | In progress: `core` ModelGateway (privacy routing by locality, fallback, budgets, usage; processor/OpenAI-compatible/Anthropic adapters) |
 | C13 | Evaluator | — | New | Preconditions, invariants, risk class, dry-run, optional independent LLM critique | C04, C12 | Evaluation | High | P1 | In progress: `core` Evaluator (deterministic checks, escalate-only LLM review hook); `edge_server` evaluates host actions |
@@ -68,7 +68,7 @@ Each entry lists: responsibility · does not · inputs/outputs · APIs · events
 | Data | Local files owned by the host component |
 | Dependencies | C01; `cryptography` (Python), `crypto/ed25519` (Go), `cedarpy` / `cedar-go` |
 | Security | Private keys never leave the host; constant-time signature checks; rejects unknown `specversion` |
-| Failure modes | Clock skew breaks freshness → tolerance window + monotonic sequence per sender; key file corruption → atomic writes (already in `edge_server` [V]) |
+| Failure modes | Clock skew breaks freshness → tolerance window + monotonic sequence per sender; key file corruption → atomic writes and never regenerate an unreadable key (core `autonomy_core.keys`, [ADR-021](adr/ADR-021-persisted-state-fails-in-a-stated-direction.md)) |
 | Testing | Cross-language test vectors (Python signs, Go verifies and vice versa) |
 | Deployment | PyPI-style package from git tag; Go module |
 | Acceptance | `edge_server` and `processor` both use it; cross-language vectors pass |
@@ -174,7 +174,7 @@ Each entry lists: responsibility · does not · inputs/outputs · APIs · events
 
 | | |
 |---|---|
-| Responsibility | Host per-cell services (C04 embedded, C06, C09, C16), identity, heartbeats, health, power stages, updates from signed release tags, local Telegram bot |
+| Responsibility | Host per-cell services (C04 embedded, C06, C09, C16), identity, heartbeats, health, power stages (**[D]** designed, not yet built), updates from signed release tags, local Telegram bot |
 | Packaging | `host` (Ubuntu, systemd/docker) and `ha-addon` (already planned [V]) |
 | APIs | `GET /v1/health`, `/v1/ready`, `/v1/cell` (identity, versions, registry hash), control port for signed envelopes |
 | Failure modes | Cell down → peers detect via heartbeat; same-site relay power-cycle (existing design [V]) |
