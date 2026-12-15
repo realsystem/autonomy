@@ -96,6 +96,20 @@ Peers                              (only when the bot watches peers)
 A site's own things (probe names, node types, entity ids) appear only as values inside these sections, produced
 by the private repository. If a section has nothing to say it is left out.
 
+## Feature off
+
+When a feature cannot start (for example governed actions because their state could not be read, ADR-021), the bot sends
+one message **once per boot** and keeps the feature under the `Attention` line of `/status` until it is fixed. Layout:
+
+- Title is always `Feature off`; icon `⚠️`; the node label follows the title.
+- Summary: `<What> is off: <why in one line>.`
+- Details, in this order: `Off:` (what is off), `Still works:` (what still works), and, when a file was set aside,
+  `Kept:` (the base name of the file kept as `<name>.unreadable-<UTC stamp>`; never a full path).
+- Next step (one line): what to do to fix it.
+- The bot keeps working with everything else; it does not retry the message and does not exit.
+
+The `Attention` line in `/status` for the same condition is ` - Feature off: <what> (<why>)`, one line per feature.
+
 ## Other commands
 
 - Every bot answers `/status`, `/help` and `/id`; `/help` lists only that bot's own commands.
@@ -170,6 +184,22 @@ Power
 
 Peers
  example-nvr: ok (seen 1 min ago)
+```
+
+Feature off (once per boot), and the matching `/status` Attention line:
+```
+⚠️ Feature off [example-nvr]
+Governed actions are off: approval state could not be read.
+
+Off: governed actions
+Still works: status, alerts, /id, /help
+Kept: approvals.json.unreadable-20261214T175500Z
+
+Restore the file from a backup or remove it, then restart the bot.
+```
+```
+Attention:
+ - Feature off: governed actions (approval state could not be read)
 ```
 
 ## Implementing it

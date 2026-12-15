@@ -22,5 +22,6 @@
 | [ADR-018](ADR-018-independent-nodes-peer-mesh-and-owner-totp.md) | Independent nodes, HAOS node managed from the edge, peer protocol, owner TOTP for every state change | Accepted |
 | [ADR-019](ADR-019-home-hub-on-k3s.md) | The `home-hub` cell runs on single-node k3s (the homelab server) | Accepted |
 | [ADR-020](ADR-020-telegram-speakers-roles-and-message-format.md) | Every Telegram bot speaks one format and says which node it is; `/status` is the same command everywhere | Accepted |
+| [ADR-021](ADR-021-persisted-state-fails-in-a-stated-direction.md) | Persisted state fails in a stated direction (restricting, identity, permission, delivery); an unreadable file is quarantined; a feature that cannot start is reported | Accepted |
 
 Provisional decisions (ADR-006, ADR-007) are expected to change when their revisit condition is met. ADR-004 was accepted on 2026-12-08: the Cedar PDP runs in CI and in the lab; its revisit condition (Cedar Python binding maturity, R-04) stays listed in the ADR.

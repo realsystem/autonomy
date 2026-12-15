@@ -116,7 +116,7 @@ Revisit and adopt a durable-execution engine when any holds: workflows with > 10
 |---|---|
 | Where a job runs | Worker capabilities (`gpu`, `ollama`, `ffmpeg`, `cell:field-station`) must cover `requires`; `privacy: local_only` jobs run only on the originating cell's worker |
 | Priority | Existing priority weight [V]; owner-initiated > safety/incident > scheduled > background |
-| Resource limits | Workers declare concurrency per job type; power stage gates (`conserve` and below: only power/safety jobs, as in `edge_server` [V]) |
+| Resource limits | Workers declare concurrency per job type; power stage gates (**[D]** designed, not yet built: `conserve` and below allow only power/safety jobs; thresholds are validated, nothing gates on them yet) |
 | Long-running jobs | Heartbeats extend leases [V]; progress events every N seconds; cancellation via heartbeat response |
 | Timeouts | Per job type default, overridable per job |
 | Dependencies | Only through workflows; plain jobs are independent |

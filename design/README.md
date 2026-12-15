@@ -29,7 +29,7 @@ How they fit: [architecture.md](architecture.md) · [diagrams/logical-architectu
 
 | Asset | Becomes |
 |---|---|
-| `edge_server` — Ed25519 node identity, signed messages, outbox, fleet registry, approval and tier design, power stages, ~800 tests | C10 Cell Runtime; seed of C02, C03, C05, C06 |
+| `edge_server` — Ed25519 node identity, signed messages, outbox, fleet registry, approval and tier design, power-stage thresholds (validated in config; runtime gating is **[D]** designed, not yet built), ~800 tests | C10 Cell Runtime; seed of C02, C03, C05, C06 |
 | `processor` — durable SQLite job queue with leases, retries, DLQ, NAT-friendly workers | C07 Job Service |
 | `jarvis` — voice assistant | Out of scope (owner decision 2026-11-11, ADR-017) |
 | `farm_agent` — HA add-on prototype (with defects) | A01 Field Station Agent |
@@ -81,7 +81,7 @@ Details: [development-roadmap.md](development-roadmap.md) · [integration-strate
 | [field-station-reference-deployment.md](field-station-reference-deployment.md) | First reference deployment, step by step |
 | [architecture-tests.md](architecture-tests.md) | The 14 scenario tests and the design changes they forced |
 | [risks-and-open-questions.md](risks-and-open-questions.md) | Risks, owner decisions, unresolved questions |
-| [adr/](adr/README.md) | 20 architecture decision records |
+| [adr/](adr/README.md) | 21 architecture decision records |
 | [diagrams/](diagrams/) | Mermaid sources: system context, logical, dependencies, deployment, agent lifecycle, execution lifecycle, authority model, action state machine |
 
 ## Answers to the three questions

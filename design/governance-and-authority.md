@@ -175,3 +175,5 @@ Approval UX rules (to avoid approval fatigue, a known weakness of CaMeL-style sy
 | Physical | Field Station | Existing hardware: pump controller inputs, OpenSprinkler enable switch, master valve power (farm design) | Autonomy entirely |
 
 `hold` mode is sticky: it survives restarts and is cleared only by an owner-signed `system.resumed`.
+
+See also [ADR-021](adr/ADR-021-persisted-state-fails-in-a-stated-direction.md): hold also survives an unreadable state file, as `hold all` until an owner resume.
