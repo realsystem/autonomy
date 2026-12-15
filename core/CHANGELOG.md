@@ -4,6 +4,12 @@ Python releases are tagged `core-vX.Y.Z`, Go releases `core/go/vX.Y.Z` ([ADR-015
 
 ## Unreleased
 
+- **State integrity (ADR-021):** an unreadable state file is quarantined (`<name>.unreadable-<UTC stamp>`, never deleted or overwritten) and reported, not silently replaced by an empty store.
+  - New `autonomy_core.state`: `StateProblem(path, what, effect, quarantined_as, safety)`, `quarantine(path, now=None) -> Path | None`, `read_state(...)`, `collect_problems(stores) -> dict[str, StateProblem]` and `health_checks(problems)` (health `checks` entries named `state.<store>`, failed, with `impact` and `safety`).
+  - `ControlState`: an existing but unreadable or wrongly shaped `control.json` becomes a signed `hold all` ("control state unreadable") written atomically after the file is quarantined. Owner principals stay allowed; only an owner resume clears it. A missing file is still "no orders". Before this change such a file meant no hold at all.
+  - `ApprovalService`, `Outbox`, `SeenStore`, `Counter` and `RegistryStore` still start empty on bad state, but now quarantine the file, log a warning and set `.problem`.
+  - `RegistryStore`: a pin file that exists but is unreadable is never treated as "no pin": `accept` raises `Reject("pin unreadable")` instead of pinning the next root offered (trust on first use is only for a missing pin).
+  - Keys: `save_private_key` is atomic (temp file created 0600, fsync, rename, fsync of the directory). New `load_or_create_private_key(path)` creates a key only when the file is missing; an existing unreadable file raises `KeyUnreadable` (a `ValueError`) and is left untouched.
 - **Station status endpoint:** `StationConfig.serve_port` (0 = off) and `serve_host` start a read-only HTTP server in the Field Station. `GET /status.json` returns the same snapshot as `status.json`; every other path is 404 and every write method 405. For readers on another machine or add-on (the node bot's `/farm`). The Field Station add-on sets it with the `status_port` option (default 8099, add-on network only).
 
 ## 0.7.0 — 2026-12-08 (M7)

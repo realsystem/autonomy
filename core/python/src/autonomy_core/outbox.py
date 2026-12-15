@@ -15,6 +15,7 @@ from typing import Any
 
 from ._fs import atomic_write
 from .ids import parse_rfc3339
+from .state import StateProblem, read_state
 
 log = logging.getLogger("autonomy_core")
 
@@ -32,18 +33,28 @@ def message_expiry(message: dict[str, Any]) -> float:
         return 0.0
 
 
+def _parse_list(raw: bytes) -> list[dict[str, Any]]:
+    loaded = json.loads(raw)
+    if not isinstance(loaded, list):
+        raise ValueError("not a list")
+    return [m for m in loaded if isinstance(m, dict)]
+
+
 class Outbox:
     def __init__(self, path: Path | str | None, expiry: Callable[[dict[str, Any]], float] = message_expiry):
         self.path = Path(path) if path is not None else None
         self.expiry = expiry
         self.lock = threading.Lock()
         self.items: list[dict[str, Any]] = []
+        self.problem: StateProblem | None = None
         if self.path is not None:
-            try:
-                loaded = json.loads(self.path.read_text())
-                self.items = [m for m in loaded if isinstance(m, dict)]
-            except (OSError, ValueError, TypeError):
-                self.items = []
+            loaded, self.problem = read_state(
+                self.path,
+                _parse_list,
+                what="outbox unreadable",
+                effect="starting empty; messages not yet delivered are lost",
+            )
+            self.items = loaded or []
 
     def _save(self) -> None:
         if self.path is None:

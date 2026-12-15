@@ -38,9 +38,11 @@ from .ids import (
 from .jcs import CanonicalizationError, canonicalize
 from .keys import (
     KeyRing,
+    KeyUnreadable,
     decode_public_key,
     encode_public_key,
     generate_private_key,
+    load_or_create_private_key,
     load_private_key,
     private_key_from_seed,
     save_private_key,
@@ -82,6 +84,7 @@ from .signing import (
     signing_input,
     verify_object,
 )
+from .state import StateProblem, collect_problems, health_checks, quarantine
 from .telemetry import (
     REDACTOR,
     Redactor,
@@ -117,6 +120,7 @@ __all__ = [
     "Freshness",
     "GENESIS_HASH",
     "KeyRing",
+    "KeyUnreadable",
     "MockAdapter",
     "ModelGateway",
     "ModelResult",
@@ -132,12 +136,16 @@ __all__ = [
     "Redactor",
     "Registry",
     "RegistryStore",
+    "StateProblem",
     "Reject",
     "Review",
     "ReviewUnavailable",
     "RunResult",
     "SPEC_VERSION",
     "SeenStore",
+    "collect_problems",
+    "health_checks",
+    "quarantine",
     "ToolResult",
     "Tracer",
     "Verifier",
@@ -163,6 +171,7 @@ __all__ = [
     "is_name",
     "is_ref",
     "load_bundle",
+    "load_or_create_private_key",
     "load_private_key",
     "make_envelope",
     "new_correlation_id",

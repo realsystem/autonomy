@@ -12,10 +12,22 @@ from pathlib import Path
 
 from ._fs import atomic_write
 from .errors import Reject
+from .state import StateProblem, read_state
 
 log = logging.getLogger("autonomy_core")
 
 MAX_SEEN = 10000
+
+
+def _parse_ids(raw: bytes) -> dict[str, float]:
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise ValueError("not an object")
+    return {str(k): float(v) for k, v in data.items()}
+
+
+def _parse_count(raw: bytes) -> int:
+    return max(int(raw.decode("ascii").strip()), 0)
 
 
 class SeenStore:
@@ -27,14 +39,16 @@ class SeenStore:
         self.max_entries = max_entries
         self.lock = threading.Lock()
         self.ids: dict[str, float] = {}
+        self.problem: StateProblem | None = None
         if self.path is None:
             return
-        try:
-            data = json.loads(self.path.read_text())
-            self.ids = {str(k): float(v) for k, v in data.items()}
-        except (OSError, ValueError, AttributeError):
-            if self.path.exists():
-                log.warning("%s is unreadable; starting with no seen ids", self.path)
+        loaded, self.problem = read_state(
+            self.path,
+            _parse_ids,
+            what="seen message ids unreadable",
+            effect="starting with no seen ids; a replay is possible until messages expire",
+        )
+        self.ids = loaded or {}
 
     def add(self, message_id: str, until: float, now: float) -> bool:
         """True if new (and now remembered), False if seen before. Raises
@@ -73,11 +87,16 @@ class Counter:
         self.path = Path(path) if path is not None else None
         self.lock = threading.Lock()
         self.value = int(start)
+        self.problem: StateProblem | None = None
         if self.path is not None:
-            try:
-                self.value = max(int(self.path.read_text().strip()), 0)
-            except (OSError, ValueError):
-                self.value = int(start)
+            loaded, self.problem = read_state(
+                self.path,
+                _parse_count,
+                what="sequence number unreadable",
+                effect="restarting from the current time",
+            )
+            if loaded is not None:
+                self.value = loaded
 
     def next(self) -> int:
         with self.lock:

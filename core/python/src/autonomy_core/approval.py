@@ -15,6 +15,7 @@ before every action; owner-initiated actions are never blocked.
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 from collections.abc import Callable, Iterable, Mapping
@@ -26,8 +27,27 @@ from .errors import Reject
 from .ids import parse_rfc3339, prefixed_id, to_rfc3339
 from .keys import Ed25519PrivateKey
 from .signing import sign_object
+from .state import read_state
+
+log = logging.getLogger("autonomy_core")
 
 APPROVAL_TTL = 900.0
+
+
+def _parse_requests(raw: bytes) -> dict[str, dict[str, Any]]:
+    data = json.loads(raw)
+    if not isinstance(data, dict) or not all(isinstance(v, dict) for v in data.values()):
+        raise ValueError("not a map of requests")
+    return data
+
+
+def _parse_orders(raw: bytes) -> dict[str, dict[str, Any]]:
+    data = json.loads(raw)
+    if not isinstance(data, dict) or not all(
+        isinstance(v, dict) and v.get("kind") in ("suspend", "hold") and "reason" in v for v in data.values()
+    ):
+        raise ValueError("not a map of control orders")
+    return data
 
 
 class ApprovalService:
@@ -48,10 +68,13 @@ class ApprovalService:
         self.clock = clock
         self.ttl = ttl
         self.lock = threading.Lock()
-        try:
-            self.requests: dict[str, dict[str, Any]] = json.loads(self.path.read_text())
-        except (OSError, ValueError):
-            self.requests = {}
+        loaded, self.problem = read_state(
+            self.path,
+            _parse_requests,
+            what="approval requests unreadable",
+            effect="starting with no pending approvals; ask again",
+        )
+        self.requests: dict[str, dict[str, Any]] = loaded or {}
 
     def _save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -162,10 +185,44 @@ class ControlState:
         self.cell = cell
         self.clock = clock
         self.lock = threading.Lock()
+        loaded, self.problem = read_state(
+            self.path,
+            _parse_orders,
+            what="control state unreadable",
+            effect="everything automatic is on hold until an owner resume",
+            safety=True,
+        )
+        self.orders: dict[str, dict[str, Any]] = loaded or {}  # scope -> order
+        if self.problem is not None:
+            self._hold_for_unreadable_state()
+
+    def _hold_for_unreadable_state(self) -> None:
+        """ADR-021: a restricting file we cannot read is treated as ``hold all``. The order is
+        signed by this component (``attested_by``), is local, and is never sent to anyone."""
+        now = self.clock()
+        self.orders = {
+            "all": sign_object(
+                {
+                    "order_id": prefixed_id("ord", now),
+                    "kind": "hold",
+                    "scope": "all",
+                    "reason": "control state unreadable",
+                    "issued_by": "owner:ops",
+                    "attested_by": self.attester,
+                    "issued_at": to_rfc3339(now),
+                },
+                "control-order",
+                self.key,
+            )
+        }
+        if self.problem is not None and self.problem.quarantined_as is None:
+            # The damaged file is still in place: never overwrite it. The hold lives in memory.
+            return
         try:
-            self.orders: dict[str, dict[str, Any]] = json.loads(self.path.read_text())  # scope -> order
-        except (OSError, ValueError):
-            self.orders = {}
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(self.path, json.dumps(self.orders, ensure_ascii=False))
+        except OSError as exc:
+            log.warning("cannot save the control state to %s: %s", self.path, exc)
 
     def order(self, kind: str, scope: str, reason: str) -> dict[str, Any]:
         """Issue and apply a control order for the owner (the caller verified them)."""
@@ -191,6 +248,7 @@ class ControlState:
             if kind == "resume":
                 if scope == "all":
                     self.orders.clear()
+                    self.problem = None  # the owner has looked and resumed
                 else:
                     self.orders.pop(scope, None)
             else:
